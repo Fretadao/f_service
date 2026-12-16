@@ -4,31 +4,31 @@ name: PR title
 # release-please reads to decide the next version. A contributor who never ran
 # bin/setup has no commit-msg hook, so this is the only check that reaches them.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, reopened, synchronize]
 
 permissions:
-  pull-requests: read
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      # Safe with pull_request_target because this job never checks out the
-      # pull request's code — it only reads the title.
-      - uses: amannn/action-semantic-pull-request@v6
+      - name: Validate Conventional Commit PR title
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          types: |
-            feat
-            fix
-            refactor
-            perf
-            chore
-            ci
-            docs
-            test
-            style
-            build
-            revert
+          PR_TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          title = os.environ.get("PR_TITLE", "").strip()
+          pattern = r"^(feat|fix|refactor|perf|chore|ci|docs|test|style|build|revert)(\([^)]+\))?!?: \S"
+          if not re.match(pattern, title):
+              print(f"::error::PR title must follow Conventional Commits (got: {title!r})", file=sys.stderr)
+              sys.exit(1)
+          print(f"Valid semantic PR title: {title}")
+          PY
