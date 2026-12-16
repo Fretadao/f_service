@@ -6,9 +6,17 @@ on:
   pull_request:
     branches: [master]
 
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     strategy:
       fail-fast: false
       matrix:
@@ -17,6 +25,8 @@ jobs:
         # >= 3.2. Both are also past end-of-life. The gemspec still declares
         # `>= 3.0.0`, so nothing breaks for consumers on older rubies.
         ruby: ['3.2', '3.3', '3.4', '4.0']
+    env:
+      RUBY_YJIT_ENABLE: '1'
 
     steps:
       - uses: actions/checkout@v7
