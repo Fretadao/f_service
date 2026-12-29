@@ -19,7 +19,7 @@ module FService
       def initialize(types = [])
         @handled = false
         @types = types
-        @matching_types = []
+        @matching_types = nil
       end
 
       # This hook runs if the result is successful.
@@ -128,7 +128,7 @@ module FService
       def to_ary
         data = successful? ? value : error
 
-        [data, @matching_types.first]
+        [data, @matching_types&.first]
       end
 
       private

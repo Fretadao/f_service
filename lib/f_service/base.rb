@@ -20,14 +20,12 @@ module FService
       #
       # @note this method shouldn't be overridden in the subclasses
       # @return [Result::Success, Result::Failure]
-      def call(*args)
-        result = new(*args).run
+      def call(...)
+        result = new(...).run
         raise(FService::Error, 'Services must return a Result') unless result.is_a? Result::Base
 
         result
       end
-
-      ruby2_keywords :call if respond_to?(:ruby2_keywords, true)
 
       # Allows running a service without explicit giving params.
       # This is useful when chaining services or mapping inputs to be processed.
