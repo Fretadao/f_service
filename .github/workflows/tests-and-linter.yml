@@ -20,11 +20,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # 3.0 and 3.1 are gone: the lockfile needs bundler >= 4 to resolve ostruct
-        # (which left the stdlib in Ruby 4.0), and bundler 4 itself requires Ruby
-        # >= 3.2. Both are also past end-of-life. The gemspec still declares
+        # 3.0, 3.1 and 3.2 are past end-of-life. The gemspec still declares
         # `>= 3.0.0`, so nothing breaks for consumers on older rubies.
-        ruby: ['3.2', '3.3', '3.4', '4.0']
+        ruby: ['3.3', '3.4', '4.0']
     env:
       RUBY_YJIT_ENABLE: '1'
 
